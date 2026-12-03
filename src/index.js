@@ -24,6 +24,28 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/soulfindfit';
 
+const DEFAULT_ALLOWED_ORIGINS = [
+  'http://localhost:5173',
+  'https://soulfindfit.vercel.app',
+  'https://soulfindfit-872eqqj4r-ritesh-singhs-projects-ad82d3f8.vercel.app',
+];
+
+function parseAllowedOrigins(rawOrigin) {
+  if (!rawOrigin) return DEFAULT_ALLOWED_ORIGINS;
+  const origins = rawOrigin
+    .split(',')
+    .map((entry) =>
+      entry
+        .trim()
+        .replace(/^['"]|['"]$/g, '')
+        .replace(/\/+$/, '')
+    )
+    .filter(Boolean);
+  return origins.length > 0 ? origins : DEFAULT_ALLOWED_ORIGINS;
+}
+
+const allowedOrigins = parseAllowedOrigins(process.env.CLIENT_ORIGIN);
+
 app.use(
   helmet({
     contentSecurityPolicy: false,
@@ -32,7 +54,14 @@ app.use(
 );
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    origin(requestOrigin, callback) {
+      if (!requestOrigin) return callback(null, true);
+      const normalized = requestOrigin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.includes('*') || allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   })
 );
