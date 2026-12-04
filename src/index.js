@@ -22,6 +22,13 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const SERVER_URL = (
+  process.env.SERVER_URL ||
+  process.env.RENDER_EXTERNAL_URL ||
+  'https://soulfindfitbackend.onrender.com'
+)
+  .trim()
+  .replace(/\/+$/, '');
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/soulfindfit';
 
 const DEFAULT_ALLOWED_ORIGINS = [
@@ -110,8 +117,8 @@ async function start() {
   try {
     await connectDatabase(MONGODB_URI);
     await ensureSeeded();
-    app.listen(PORT, () => {
-      console.log(`[Server] SOULFINDFIT API listening on http://localhost:${PORT}`);
+    app.listen(PORT, '0.0.0.0', () => {
+      console.log(`[Server] SOULFINDFIT API listening on ${SERVER_URL} (port ${PORT})`);
     });
   } catch (err) {
     console.error('[Startup] Unable to connect to MongoDB:', err.message);
