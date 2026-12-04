@@ -104,6 +104,14 @@ if (fs.existsSync(clientDist)) {
     if (req.path.startsWith('/api')) return next();
     res.sendFile(path.join(clientDist, 'index.html'));
   });
+} else {
+  app.get('/', (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'soulfindfit-api',
+      health: '/api/health',
+    });
+  });
 }
 
 app.use((err, _req, res, _next) => {
